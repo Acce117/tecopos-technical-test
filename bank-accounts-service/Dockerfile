@@ -1,5 +1,5 @@
 # Etapa de construcción
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -14,7 +14,7 @@ COPY . .
 RUN npm run build
 
 # Etapa de producción
-FROM node:18-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
@@ -25,10 +25,10 @@ COPY --from=builder /app/package.json ./
 
 # Variables de entorno
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=3002
 
 # Exponer puerto
-EXPOSE 3000
+EXPOSE 3002
 
 # Comando de inicio
 CMD ["node", "dist/main"]
