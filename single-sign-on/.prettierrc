@@ -1,0 +1,5 @@
+{
+  "endOfLine": "auto",
+  "trailingComma": "all",
+  "eslint-disable-next-line": false
+}

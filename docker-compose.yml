@@ -1,0 +1,114 @@
+services:
+  # PostgreSQL para microservicio 1
+  postgres-ms1:
+    image: postgres:15-alpine
+    container_name: postgres-ms1
+    restart: always
+    environment:
+      POSTGRES_DB: ${MS1_DB_NAME}
+      POSTGRES_USER: ${MS1_DB_USER}
+      POSTGRES_PASSWORD: ${MS1_DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-ms1-data:/var/lib/postgresql/data
+      - ./databases/init-scripts/ms1-init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - nest-network
+
+  # PostgreSQL para microservicio 2 (opcional, según necesidades)
+  postgres-ms2:
+    image: postgres:15-alpine
+    container_name: postgres-ms2
+    restart: always
+    environment:
+      POSTGRES_DB: ${MS2_DB_NAME}
+      POSTGRES_USER: ${MS2_DB_USER}
+      POSTGRES_PASSWORD: ${MS2_DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-ms2-data:/var/lib/postgresql/data
+    networks:
+      - nest-network
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - MS1_HOST=microservice-1
+      - MS2_HOST=microservice-2
+    depends_on:
+      - single-sign-on
+      # - microservice-2
+    networks:
+      - nest-network
+
+  # Microservicio 1
+  single-sign-on:
+    build:
+      context: ./single-sign-on
+      dockerfile: Dockerfile
+    container_name: microservice-1
+    restart: always
+    environment:
+      - NODE_ENV=production
+      # - DB_HOST=postgres-ms1
+      # - DB_PORT=5432
+      # - DB_NAME=${MS1_DB_NAME}
+      # - DB_USER=${MS1_DB_USER}
+      # - DB_PASSWORD=${MS1_DB_PASSWORD}
+    # depends_on:
+      # - postgres-ms1
+    networks:
+      - nest-network
+
+  # Microservicio 2
+  # microservice-2:
+  #   build:
+  #     context: ./microservice-2
+  #     dockerfile: Dockerfile
+  #   container_name: microservice-2
+  #   restart: always
+  #   environment:
+  #     - NODE_ENV=production
+  #     - DB_HOST=postgres-ms2
+  #     - DB_PORT=5432
+  #     - DB_NAME=${MS2_DB_NAME}
+  #     - DB_USER=${MS2_DB_USER}
+  #     - DB_PASSWORD=${MS2_DB_PASSWORD}
+  #   depends_on:
+  #     - postgres-ms2
+  #   networks:
+  #     - nest-network
+
+  # pgAdmin (Opcional - para gestión de BD)
+  # pgadmin:
+  #   image: dpage/pgadmin4
+  #   container_name: pgadmin
+  #   restart: always
+  #   environment:
+  #     PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+  #     PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+  #   ports:
+  #     - "5050:80"
+  #   depends_on:
+  #     - postgres-ms1
+  #     - postgres-ms2
+  #   networks:
+  #     - nest-network
+
+networks:
+  nest-network:
+    driver: bridge
+
+volumes:
+  postgres-ms1-data:
+  postgres-ms2-data:
