@@ -1,22 +1,9 @@
-import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { ClientsModule, Transport } from '@nestjs/microservices';
+import { Module } from "@nestjs/common";
+import { AuthModule } from "./auth/auth.module";
 
 @Module({
-  imports: [
-    ClientsModule.register([
-      {
-        name: 'SIGN-ON',
-        transport: Transport.TCP,
-        options: {
-          host: 'localhost',
-          port: 3001,
-        },
-      },
-    ]),
-  ],
-  controllers: [AppController],
-  providers: [AppService],
+	imports: [AuthModule],
+	controllers: [],
+	providers: [],
 })
 export class AppModule {}
