@@ -1,4 +1,4 @@
-import { Controller, Get, Inject } from "@nestjs/common";
+import { Controller, Get, Inject, Param, ParseIntPipe } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
 
 @Controller("bank-accounts")
@@ -8,5 +8,10 @@ export class BankAccountsController {
 	@Get()
 	public getBankAccounts() {
 		return this.bankAccountsClient.send({ cmd: "get-accounts" }, {});
+	}
+
+	@Get(":id/transactions")
+	public getAccountTransactions(@Param("id", ParseIntPipe) id: number) {
+		return this.bankAccountsClient.send({ cmd: "transactions" }, { id });
 	}
 }
