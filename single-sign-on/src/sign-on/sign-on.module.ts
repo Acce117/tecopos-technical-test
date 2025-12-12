@@ -5,14 +5,18 @@ import { JwtModule } from "@nestjs/jwt";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { User } from "./models/user.model";
 import { UserSubscriber } from "./models/user.subscriber";
+import { ConfigService } from "@nestjs/config";
 
 @Module({
 	controllers: [SignOnController],
 	providers: [SignOnService, UserSubscriber],
 	imports: [
-		JwtModule.register({
-			secret: "secretKey",
-			signOptions: { expiresIn: "60s" },
+		JwtModule.registerAsync({
+			inject: [ConfigService],
+			useFactory: (configService: ConfigService) => ({
+				secret: configService.get("JWT_SECRET"),
+				signOptions: { expiresIn: configService.get("JWT_EXPIRATION") },
+			}),
 		}),
 		TypeOrmModule.forFeature([User]),
 	],

@@ -46,4 +46,8 @@ export class SignOnService {
 
 		return this.generateToken({ sub: user.id });
 	}
+
+	public validateToken(token: string): Record<string, any> {
+		return this.jwtService.verify(token);
+	}
 }

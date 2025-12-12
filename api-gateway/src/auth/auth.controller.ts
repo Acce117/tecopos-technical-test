@@ -1,19 +1,19 @@
 import { Body, Controller, Inject, Post } from "@nestjs/common";
-import { ClientProxy } from "@nestjs/microservices";
 import { CredentialsDto } from "./dto/credentials.dto";
 import { RegisterUserDto } from "./dto/registerUser.dto";
+import { AuthService } from "./auth.service";
 
 @Controller("auth")
 export class AuthController {
-	@Inject("SSO") ssoService: ClientProxy;
+	@Inject(AuthService) authService: AuthService;
 
 	@Post("sign-in")
 	public signIn(@Body() credentials: CredentialsDto) {
-		return this.ssoService.send({ cmd: "sign-in" }, credentials);
+		return this.authService.signIn(credentials);
 	}
 
 	@Post("register")
 	public register(@Body() newUser: RegisterUserDto) {
-		return this.ssoService.send({ cmd: "register" }, newUser);
+		return this.authService.register(newUser);
 	}
 }

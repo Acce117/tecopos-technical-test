@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { BankAccountsController } from "./bank-accounts.controller";
 import { ClientsModule, Transport } from "@nestjs/microservices";
+import { AuthModule } from "src/auth/auth.module";
 
 @Module({
 	controllers: [BankAccountsController],
@@ -15,6 +16,7 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
 				},
 			],
 		}),
+		AuthModule,
 	],
 })
 export class BankAccountsModule {}

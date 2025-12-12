@@ -1,7 +1,16 @@
-import { Controller, Get, Inject, Param, ParseIntPipe } from "@nestjs/common";
+import {
+	Controller,
+	Get,
+	Inject,
+	Param,
+	ParseIntPipe,
+	UseGuards,
+} from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
+import { AuthGuard } from "src/auth/guards/auth.guard";
 
 @Controller("bank-accounts")
+@UseGuards(AuthGuard)
 export class BankAccountsController {
 	@Inject("BANK-ACCOUNTS") bankAccountsClient: ClientProxy;
 
