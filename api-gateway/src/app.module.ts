@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { AuthModule } from "./auth/auth.module";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { APP_GUARD } from "@nestjs/core";
+import { BankAccountsModule } from "./bank-accounts/bank-accounts.module";
 
 @Module({
 	imports: [
@@ -14,6 +15,7 @@ import { APP_GUARD } from "@nestjs/core";
 			],
 		}),
 		AuthModule,
+		BankAccountsModule,
 	],
 	controllers: [],
 	providers: [
