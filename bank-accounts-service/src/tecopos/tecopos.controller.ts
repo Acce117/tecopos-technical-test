@@ -1,15 +1,24 @@
 import { Controller } from "@nestjs/common";
 import { TecoposService } from "./tecopos.service";
-import { MessagePattern, RpcException } from "@nestjs/microservices";
+import { MessagePattern, Payload, RpcException } from "@nestjs/microservices";
 
 @Controller()
 export class TecoposController {
 	constructor(private readonly tecoposService: TecoposService) {}
 
 	@MessagePattern({ cmd: "get-accounts" })
-	public getAccounts() {
+	public async getAccounts() {
 		try {
-			return this.tecoposService.getAccounts();
+			return await this.tecoposService.getAccounts();
+		} catch {
+			throw new RpcException("Something went wrong");
+		}
+	}
+
+	@MessagePattern({ cmd: "transactions" })
+	public getAccountTransactions(@Payload("id") id: number) {
+		try {
+			return this.tecoposService.getAccountTransactions(id);
 		} catch {
 			throw new RpcException("Something went wrong");
 		}
