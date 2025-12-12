@@ -1,10 +1,24 @@
-import { Controller } from "@nestjs/common";
-import { MessagePattern } from "@nestjs/microservices";
-
+import { Controller, Inject } from "@nestjs/common";
+import { MessagePattern, RpcException } from "@nestjs/microservices";
+import { SignOnService } from "./sign-on.service";
+import { CredentialsDto } from "./dto/credentials.dto";
 @Controller()
 export class SignOnController {
-  @MessagePattern({ cmd: "sign-in" })
-  public signIn() {
-    return true;
-  }
+	@Inject(SignOnService) service: SignOnService;
+
+	@MessagePattern({ cmd: "sign-in" })
+	public signIn(credentials: CredentialsDto) {
+		return this.service.signIn(credentials);
+	}
+
+	@MessagePattern({ cmd: "register" })
+	public async register(newUser) {
+		try {
+			const result = await this.service.register(newUser);
+
+			return result;
+		} catch {
+			throw new RpcException("Something went wrong");
+		}
+	}
 }
