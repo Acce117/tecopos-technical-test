@@ -1,4 +1,6 @@
 {
+  "tabWidth": 4,
+  "useTabs": true,
   "endOfLine": "auto",
   "trailingComma": "all",
   "eslint-disable-next-line": false
